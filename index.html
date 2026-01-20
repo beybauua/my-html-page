@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How a Demat Account Works: The Journey of a Share</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .arrow-down {
+            width: 0; 
+            height: 0; 
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 15px solid currentColor;
+        }
+        .animate-flow {
+            animation: flowMove 2s infinite;
+        }
+        @keyframes flowMove {
+            0% { transform: translateY(0); opacity: 0.5; }
+            50% { transform: translateY(5px); opacity: 1; }
+            100% { transform: translateY(0); opacity: 0.5; }
+        }
+        .blender-spin {
+            animation: spin 3s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- Icons ---
+        const Icons = {
+            User: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            ),
+            Building: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+                    <path d="M9 22v-4h6v4"></path>
+                    <path d="M8 6h.01"></path>
+                    <path d="M16 6h.01"></path>
+                    <path d="M8 10h.01"></path>
+                    <path d="M16 10h.01"></path>
+                    <path d="M8 14h.01"></path>
+                    <path d="M16 14h.01"></path>
+                    <path d="M8 18h.01"></path>
+                    <path d="M16 18h.01"></path>
+                </svg>
+            ),
+            TrendingUp: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                    <polyline points="17 6 23 6 23 12"></polyline>
+                </svg>
+            ),
+            RefreshCw: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <polyline points="1 20 1 14 7 14"></polyline>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+            ),
+            Database: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                </svg>
+            ),
+            Scale: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path>
+                    <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path>
+                    <path d="M7 21h10"></path>
+                    <path d="M12 3v18"></path>
+                    <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path>
+                </svg>
+            ),
+            AlertTriangle: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            ),
+            CheckCircle: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            ),
+            XCircle: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                </svg>
+            ),
+            FileText: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <line x1="10" y1="9" x2="8" y2="9"></line>
+                </svg>
+            )
+        };
+
+        // --- Shared Components ---
+        const Section = ({ title, color, children, icon: Icon, description }) => {
+            const colors = {
+                blue: { border: 'border-blue-400', bg: 'bg-blue-50', text: 'text-blue-800', badge: 'bg-blue-600' },
+                orange: { border: 'border-orange-400', bg: 'bg-orange-50', text: 'text-orange-800', badge: 'bg-orange-600' },
+                green: { border: 'border-green-400', bg: 'bg-green-50', text: 'text-green-800', badge: 'bg-green-600' },
+                gray: { border: 'border-gray-400', bg: 'bg-gray-50', text: 'text-gray-800', badge: 'bg-gray-600' }
+            };
+            const theme = colors[color];
+
+            return (
+                <div className={`relative flex flex-col items-center w-full max-w-4xl mx-auto mb-10 p-6 rounded-2xl border-2 shadow-sm ${theme.border} ${theme.bg}`}>
+                    <div className={`absolute -top-5 px-4 py-2 rounded-full text-white font-bold uppercase tracking-wider text-sm shadow-md ${theme.badge} flex items-center gap-2`}>
+                        {Icon && <Icon className="w-4 h-4" />}
+                        {title}
+                    </div>
+                    <div className="mt-4 w-full">
+                        {children}
+                    </div>
+                    {description && (
+                        <div className={`mt-4 px-4 py-2 rounded-lg bg-white/60 border border-${color}-200 text-center text-sm font-medium ${theme.text}`}>
+                            {description}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const ArrowConnector = ({ label, color = "text-gray-400" }) => (
+            <div className="flex flex-col items-center justify-center h-16 -my-4 z-10 relative">
+                <div className={`text-xs font-bold uppercase tracking-widest mb-1 ${color}`}>{label}</div>
+                <div className={`w-0.5 h-full bg-current opacity-30 ${color}`}></div>
+                <div className={`arrow-down ${color} animate-flow`}></div>
+            </div>
+        );
+
+        const Caption = ({ children, type = "info" }) => {
+            const styles = {
+                info: "bg-blue-100 text-blue-900 border-blue-200",
+                warning: "bg-amber-100 text-amber-900 border-amber-200",
+                danger: "bg-red-100 text-red-900 border-red-200",
+                success: "bg-green-100 text-green-900 border-green-200"
+            };
+            return (
+                <div className={`mt-4 p-3 rounded-lg border text-center text-sm font-semibold shadow-sm ${styles[type]}`}>
+                    {children}
+                </div>
+            );
+        };
+
+        // --- Main App Component ---
+        const App = () => {
+            return (
+                <div className="min-h-screen py-10 px-4 md:px-8 max-w-5xl mx-auto">
+                    
+                    {/* Header */}
+                    <div className="text-center mb-16">
+                        <h1 className="text-4xl md:text-5xl font-extrabold text-slate-800 mb-4 tracking-tight">
+                            The Life of a <span className="text-blue-600">Share</span>
+                        </h1>
+                        <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+                            Understanding <span className="font-semibold">Clearing, Netting & Settlement</span> to see why tracing individual shares is impossible.
+                        </p>
+                    </div>
+
+                    {/* SECTION 1: INVESTORS & ORDERS */}
+                    <Section title="Step 1: Investors & Orders" color="blue" icon={Icons.User}>
+                        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 md:gap-4 relative">
+                            {/* Investor A */}
+                            <div className="flex-1 flex flex-col items-center bg-white p-4 rounded-xl shadow-sm border border-slate-200 w-full">
+                                <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center text-red-600 mb-3">
+                                    <Icons.User className="w-8 h-8" />
+                                </div>
+                                <h3 className="font-bold text-slate-800">Investor A (Seller)</h3>
+                                <p className="text-xs text-slate-500 mb-2">Places SELL Order</p>
+                                <div className="w-full bg-slate-50 p-2 rounded border border-slate-100 text-center">
+                                    <span className="text-xs font-mono text-slate-600">Broker A</span>
+                                </div>
+                            </div>
+
+                            {/* Center Action */}
+                            <div className="flex flex-col items-center justify-center text-slate-400">
+                                <div className="text-xs font-bold mb-1">Orders Sent</div>
+                                <div className="flex gap-2">
+                                    <span className="animate-pulse">➔</span>
+                                    <span className="animate-pulse delay-75">➔</span>
+                                </div>
+                            </div>
+
+                            {/* Investor B */}
+                            <div className="flex-1 flex flex-col items-center bg-white p-4 rounded-xl shadow-sm border border-slate-200 w-full">
+                                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center text-green-600 mb-3">
+                                    <Icons.User className="w-8 h-8" />
+                                </div>
+                                <h3 className="font-bold text-slate-800">Investor B (Buyer)</h3>
+                                <p className="text-xs text-slate-500 mb-2">Places BUY Order</p>
+                                <div className="w-full bg-slate-50 p-2 rounded border border-slate-100 text-center">
+                                    <span className="text-xs font-mono text-slate-600">Broker B</span>
+                                </div>
+                            </div>
+                        </div>
+                        <Caption type="info">💡 Investors never exchange shares directly with each other.</Caption>
+                    </Section>
+
+                    <ArrowConnector label="Orders Sent To" color="text-blue-400" />
+
+                    {/* SECTION 2: STOCK EXCHANGE */}
+                    <Section title="Step 2: Stock Exchange" color="blue" icon={Icons.TrendingUp}>
+                        <div className="flex flex-col items-center">
+                            <div className="w-24 h-24 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 mb-4 shadow-inner">
+                                <Icons.Building className="w-12 h-12" />
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-800">Stock Exchange (NSE/BSE)</h3>
+                            <div className="mt-4 flex flex-wrap gap-2 justify-center">
+                                <span className="px-3 py-1 bg-white border border-slate-200 rounded-full text-xs font-medium text-slate-600">Matches Price</span>
+                                <span className="px-3 py-1 bg-white border border-slate-200 rounded-full text-xs font-medium text-slate-600">Matches Quantity</span>
+                                <span className="px-3 py-1 bg-white border border-slate-200 rounded-full text-xs font-medium text-slate-600">Matches Time</span>
+                            </div>
+                        </div>
+                        <Caption type="warning">⚠️ The Exchange only MATCHES. It does NOT handle ownership or transfer shares.</Caption>
+                    </Section>
+
+                    <ArrowConnector label="Trade Data To" color="text-orange-400" />
+
+                    {/* SECTION 3: CLEARING CORPORATION */}
+                    <Section title="Step 3: Clearing Corporation (The Core)" color="orange" icon={Icons.Scale} description="The Clearing Corporation becomes the central counterparty to all trades.">
+                        <div className="flex flex-col items-center relative">
+                            {/* CC Icon */}
+                            <div className="w-28 h-28 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 mb-6 border-4 border-white shadow-lg z-10">
+                                <Icons.Scale className="w-14 h-14" />
+                            </div>
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                                <div className="bg-white p-4 rounded-lg border border-orange-200 text-center">
+                                    <h4 className="font-bold text-orange-800 text-sm">Becomes BUYER</h4>
+                                    <p className="text-xs text-slate-500">to every Seller</p>
+                                </div>
+                                <div className="bg-white p-4 rounded-lg border border-orange-200 text-center">
+                                    <h4 className="font-bold text-orange-800 text-sm">Becomes SELLER</h4>
+                                    <p className="text-xs text-slate-500">to every Buyer</p>
+                                </div>
+                            </div>
+
+                            <div className="mt-6 w-full p-4 bg-orange-100/50 rounded-lg border border-dashed border-orange-300">
+                                <h4 className="text-center font-bold text-orange-900 mb-3">The Netting Process</h4>
+                                <div className="flex justify-between items-center text-xs md:text-sm">
+                                    <div className="text-right w-1/3">
+                                        <div className="text-slate-600">Seller A: <span className="font-mono text-red-600 font-bold">-100</span></div>
+                                        <div className="text-slate-600">Seller C: <span className="font-mono text-red-600 font-bold">-50</span></div>
+                                    </div>
+                                    <div className="w-1/3 flex justify-center text-orange-500 font-bold text-lg">
+                                        ➔ NET ➔
+                                    </div>
+                                    <div className="text-left w-1/3">
+                                        <div className="text-slate-600">Buyer B: <span className="font-mono text-green-600 font-bold">+50</span></div>
+                                        <div className="text-slate-600">Buyer D: <span className="font-mono text-green-600 font-bold">+100</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <Caption type="danger">🚫 Shares lose their individual identity here. It becomes a numbers game.</Caption>
+                    </Section>
+
+                    <ArrowConnector label="Enters The Pool" color="text-orange-500" />
+
+                    {/* SECTION 4: NETTING VISUALIZATION */}
+                    <Section title="Step 4: The 'Netting Pool' (Proof)" color="orange" icon={Icons.RefreshCw}>
+                        <div className="flex flex-col items-center">
+                            
+                            {/* The Metaphor: Blender */}
+                            <div className="relative w-full max-w-sm bg-gradient-to-b from-orange-50 to-orange-100 rounded-2xl border border-orange-200 p-6 flex flex-col items-center">
+                                <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-3 py-1 text-xs font-bold text-orange-600 border border-orange-200 rounded-full uppercase">Fungibility Blender</div>
+                                
+                                {/* Inputs */}
+                                <div className="flex gap-8 w-full justify-center mb-4">
+                                    <div className="flex flex-col items-center">
+                                        <div className="w-8 h-8 bg-red-100 rounded flex items-center justify-center text-xs font-bold border border-red-200">100</div>
+                                        <span className="text-[10px] text-slate-500 mt-1">From A</span>
+                                    </div>
+                                    <div className="flex flex-col items-center">
+                                        <div className="w-8 h-8 bg-red-100 rounded flex items-center justify-center text-xs font-bold border border-red-200">50</div>
+                                        <span className="text-[10px] text-slate-500 mt-1">From C</span>
+                                    </div>
+                                </div>
+
+                                {/* Mixing Icon */}
+                                <div className="mb-4">
+                                    <Icons.RefreshCw className="w-12 h-12 text-orange-500 blender-spin" />
+                                </div>
+
+                                {/* Output */}
+                                <div className="w-full bg-orange-200 p-3 rounded-lg text-center font-bold text-orange-900 border border-orange-300">
+                                    Pool of 150 Unidentified Shares
+                                </div>
+                                <div className="text-[10px] text-center mt-2 text-slate-500 max-w-xs">
+                                    Like pouring water into a bucket. You cannot distinguish which drop came from which cup.
+                                </div>
+                            </div>
+                        </div>
+                        <Caption type="danger">🔥 After netting, tracing a specific share to a specific investor is IMPOSSIBLE.</Caption>
+                    </Section>
+
+                    <ArrowConnector label="Instructions To" color="text-green-500" />
+
+                    {/* SECTION 5: SETTLEMENT */}
+                    <Section title="Step 5: Settlement (Depositories)" color="green" icon={Icons.Database}>
+                        <div className="flex flex-col md:flex-row items-center gap-6 justify-center">
+                            
+                            {/* Depository */}
+                            <div className="flex-shrink-0 w-32 h-32 bg-green-100 rounded-xl flex flex-col items-center justify-center text-green-700 border-2 border-green-200">
+                                <Icons.Database className="w-10 h-10 mb-2" />
+                                <span className="font-bold">NSDL / CDSL</span>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex-1 flex flex-col gap-3 w-full">
+                                <div className="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                                    <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-600 font-bold">-</div>
+                                    <div>
+                                        <div className="text-sm font-bold text-slate-700">Debit Seller</div>
+                                        <div className="text-xs text-slate-500">Removes quantity from account</div>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-3 bg-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                                    <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 font-bold">+</div>
+                                    <div>
+                                        <div className="text-sm font-bold text-slate-700">Credit Buyer</div>
+                                        <div className="text-xs text-slate-500">Adds quantity to account</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <Caption type="info">The Depository records <strong>balances</strong>, not the history of individual share units.</Caption>
+                    </Section>
+
+                    <ArrowConnector label="Result" color="text-gray-400" />
+
+                    {/* SECTION 6: OWNERSHIP RECORDS */}
+                    <Section title="Step 6: Final Ownership" color="gray" icon={Icons.FileText}>
+                        <div className="flex gap-4 justify-center">
+                            <div className="bg-white p-4 rounded-xl border-2 border-slate-300 w-full max-w-xs shadow-sm">
+                                <div className="flex justify-between items-center mb-4 border-b pb-2">
+                                    <span className="font-bold text-slate-700">Demat Statement</span>
+                                    <Icons.FileText className="w-5 h-5 text-slate-400" />
+                                </div>
+                                <div className="space-y-2">
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-slate-500">Stock</span>
+                                        <span className="font-medium">Reliance</span>
+                                    </div>
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-slate-500">Quantity</span>
+                                        <span className="font-bold text-blue-600">50</span>
+                                    </div>
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-slate-500">Distinctive #</span>
+                                        <span className="font-mono text-xs text-red-500 bg-red-50 px-1 rounded">N/A</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="mt-6 text-center">
+                             <h3 className="text-xl md:text-2xl font-bold text-slate-800">
+                                "The system records <span className="text-blue-600 underline decoration-wavy">HOW MANY</span> shares you own,<br/>not <span className="text-red-600 underline decoration-wavy">WHICH</span> shares you own."
+                            </h3>
+                        </div>
+                    </Section>
+
+                    {/* LEGAL HIGHLIGHT */}
+                    <div className="mt-12 bg-red-50 border-l-4 border-red-500 p-6 rounded-r-lg shadow-sm">
+                        <div className="flex items-start gap-4">
+                            <Icons.AlertTriangle className="w-8 h-8 text-red-600 flex-shrink-0" />
+                            <div>
+                                <h3 className="text-lg font-bold text-red-800 mb-2">Legal & Technical Reality</h3>
+                                <p className="text-red-700 leading-relaxed">
+                                    Because of the <strong>Clearing Corporation</strong> acting as the central counterparty and the process of <strong>Netting</strong>, establishing a direct link between a specific seller and a specific buyer is technically and legally impossible in the modern Demat system.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* SUMMARY PANEL */}
+                    <div className="mt-12 bg-slate-800 text-white rounded-2xl p-8 shadow-xl">
+                        <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
+                            <Icons.CheckCircle className="w-6 h-6 text-green-400" />
+                            Summary Checklist
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="flex items-center gap-3">
+                                <Icons.CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
+                                <span>Shares are <strong>fungible</strong> assets (interchangeable).</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <Icons.CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
+                                <span>Clearing Corp breaks the direct buyer-seller link.</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <Icons.CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
+                                <span><strong>Netting</strong> destroys individual share identity.</span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <Icons.CheckCircle className="w-5 h-5 text-green-400 flex-shrink-0" />
+                                <span>Depositories track <strong>balances</strong>, not lineage.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="mt-10 text-center text-slate-400 text-sm">
+                        Designed for Educational Purposes regarding Indian Stock Market Settlement
+                    </div>
+
+                </div>
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
